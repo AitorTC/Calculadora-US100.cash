@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora US100.cash - PRO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0f172a; color: white; font-family: sans-serif; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="glass w-full max-w-md p-8 rounded-2xl shadow-2xl border-t-4 border-t-blue-500">
+        <h1 class="text-2xl font-bold text-center mb-1 text-white">Calculadora FTMO</h1>
+        <p class="text-[10px] text-center text-blue-400 mb-8 uppercase tracking-[0.2em] font-bold">US100.cash Edition</p>
+
+        <div class="space-y-5">
+            <div>
+                <label class="block text-xs font-semibold mb-1 text-slate-400 uppercase">Balance de la Cuenta (USD)</label>
+                <input type="number" id="balance" value="100000" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-lg font-mono">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold mb-1 text-slate-400 uppercase">Riesgo por Operación (%)</label>
+                <input type="number" id="riskPercent" value="1.2" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-lg font-mono text-blue-400">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold mb-1 text-slate-400 uppercase">Stop Loss (Puntos)</label>
+                <input type="number" id="slPoints" placeholder="Ej: 40" class="w-full bg-slate-900 border border-blue-500/50 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-lg font-mono shadow-[0_0_15px_rgba(59,130,246,0.2)]">
+            </div>
+
+            <div class="pt-4">
+                <div class="bg-slate-900/80 rounded-xl p-6 border border-slate-700 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-slate-400">Dinero en riesgo:</span>
+                        <span id="riskAmount" class="text-lg font-bold text-red-400">$0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center border-t border-slate-800 pt-3">
+                        <span class="text-sm text-blue-300 font-bold uppercase tracking-wider">Lotaje a poner:</span>
+                        <span id="lotResult" class="text-3xl font-black text-blue-400">0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-6 p-3 bg-blue-500/10 rounded-lg border border-blue-500/20">
+            <p class="text-[10px] text-blue-300 leading-relaxed text-center italic">
+                Cálculo: $100k \times 1.2\% = \$1,200$ de riesgo. <br>
+                Fórmula: $\text{Riesgo} / \text{Puntos SL} = \text{Lotes}$.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const balanceInput = document.getElementById('balance');
+        const riskInput = document.getElementById('riskPercent');
+        const slInput = document.getElementById('slPoints');
+        const riskAmountDisplay = document.getElementById('riskAmount');
+        const lotResultDisplay = document.getElementById('lotResult');
+
+        function calcular() {
+            const balance = parseFloat(balanceInput.value) || 0;
+            const riskPercent = parseFloat(riskInput.value) || 0;
+            const slPoints = parseFloat(slInput.value) || 0;
+
+            const moneyAtRisk = balance * (riskPercent / 100);
+            riskAmountDisplay.innerText = `$${moneyAtRisk.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+
+            if (slPoints > 0) {
+                const lots = moneyAtRisk / slPoints;
+                lotResultDisplay.innerText = lots.toFixed(2);
+            } else {
+                lotResultDisplay.innerText = "0.00";
+            }
+        }
+
+        [balanceInput, riskInput, slInput].forEach(input => {
+            input.addEventListener('input', calcular);
+        });
+
+        // Ejecutar cálculo inicial al cargar
+        window.onload = calcular;
+    </script>
+</body>
+</html>
