@@ -3,87 +3,144 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora US100.cash - PRO</title>
+    <title>FTMO US100 Pro Calculator</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body { background-color: #0f172a; color: white; font-family: sans-serif; }
-        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
-        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        body { background-color: #0b0f1a; color: white; font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(17, 24, 39, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.05); }
+        input { transition: all 0.2s; }
+        input:focus { border-color: #3b82f6 !important; box-shadow: 0 0 10px rgba(59, 130, 246, 0.3); }
+        .stat-card { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); }
     </style>
 </head>
 <body class="flex items-center justify-center min-h-screen p-4">
 
-    <div class="glass w-full max-w-md p-8 rounded-2xl shadow-2xl border-t-4 border-t-blue-500">
-        <h1 class="text-2xl font-bold text-center mb-1 text-white">Calculadora FTMO</h1>
-        <p class="text-[10px] text-center text-blue-400 mb-8 uppercase tracking-[0.2em] font-bold">US100.cash Edition</p>
-
-        <div class="space-y-5">
+    <div class="glass w-full max-w-lg p-6 rounded-3xl shadow-2xl">
+        <div class="flex justify-between items-center mb-6">
             <div>
-                <label class="block text-xs font-semibold mb-1 text-slate-400 uppercase">Balance de la Cuenta (USD)</label>
-                <input type="number" id="balance" value="100000" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-lg font-mono">
+                <h1 class="text-xl font-bold">Calculadora US100</h1>
+                <p class="text-[10px] text-blue-400 font-bold uppercase tracking-widest">FTMO Global Edition</p>
+            </div>
+            <div id="tradeTag" class="px-3 py-1 rounded-full text-[10px] font-black uppercase bg-slate-800 text-slate-400">
+                Esperando Precios
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 mb-1 uppercase">Cuenta (USD)</label>
+                    <input type="number" id="balance" value="100000" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 mb-1 uppercase">Riesgo (%)</label>
+                    <input type="number" id="riskPercent" value="1.2" step="0.1" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-sm outline-none text-blue-400 font-bold">
+                </div>
             </div>
 
-            <div>
-                <label class="block text-xs font-semibold mb-1 text-slate-400 uppercase">Riesgo por Operación (%)</label>
-                <input type="number" id="riskPercent" value="1.2" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-lg font-mono text-blue-400">
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold mb-1 text-slate-400 uppercase">Stop Loss (Puntos)</label>
-                <input type="number" id="slPoints" placeholder="Ej: 40" class="w-full bg-slate-900 border border-blue-500/50 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-lg font-mono shadow-[0_0_15px_rgba(59,130,246,0.2)]">
-            </div>
-
-            <div class="pt-4">
-                <div class="bg-slate-900/80 rounded-xl p-6 border border-slate-700 space-y-4">
-                    <div class="flex justify-between items-center">
-                        <span class="text-sm text-slate-400">Dinero en riesgo:</span>
-                        <span id="riskAmount" class="text-lg font-bold text-red-400">$0.00</span>
-                    </div>
-                    <div class="flex justify-between items-center border-t border-slate-800 pt-3">
-                        <span class="text-sm text-blue-300 font-bold uppercase tracking-wider">Lotaje a poner:</span>
-                        <span id="lotResult" class="text-3xl font-black text-blue-400">0.00</span>
-                    </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 mb-1 uppercase text-blue-400">Precio Entrada</label>
+                    <input type="number" id="entryPrice" placeholder="0.00" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 mb-1 uppercase text-red-400">Precio Stop Loss</label>
+                    <input type="number" id="slPrice" placeholder="0.00" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 mb-1 uppercase text-green-400">Precio Take Profit</label>
+                    <input type="number" id="tpPrice" placeholder="0.00" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-sm outline-none">
                 </div>
             </div>
         </div>
 
-        <div class="mt-6 p-3 bg-blue-500/10 rounded-lg border border-blue-500/20">
-            <p class="text-[10px] text-blue-300 leading-relaxed text-center italic">
-                Cálculo: $100k \times 1.2\% = \$1,200$ de riesgo. <br>
-                Fórmula: $\text{Riesgo} / \text{Puntos SL} = \text{Lotes}$.
-            </p>
+        <div class="mt-8 grid grid-cols-2 gap-3">
+            <div class="stat-card p-4 rounded-2xl text-center">
+                <p class="text-[10px] text-slate-500 uppercase font-bold mb-1">Lotaje Sugerido</p>
+                <p id="lotResult" class="text-3xl font-black text-white">0.00</p>
+            </div>
+            <div class="stat-card p-4 rounded-2xl text-center">
+                <p class="text-[10px] text-slate-500 uppercase font-bold mb-1">Ratio R:R</p>
+                <p id="rrResult" class="text-3xl font-black text-blue-500">1:0</p>
+            </div>
+            <div class="stat-card p-4 rounded-2xl text-center border-l-4 border-l-red-500">
+                <p class="text-[10px] text-slate-500 uppercase font-bold mb-1">Pérdida (Riesgo)</p>
+                <p id="riskAmount" class="text-xl font-bold text-red-400">$0.00</p>
+            </div>
+            <div class="stat-card p-4 rounded-2xl text-center border-l-4 border-l-green-500">
+                <p class="text-[10px] text-slate-500 uppercase font-bold mb-1">Beneficio (TP)</p>
+                <p id="profitAmount" class="text-xl font-bold text-green-400">$0.00</p>
+            </div>
+        </div>
+
+        <div class="mt-6 flex justify-between text-[10px] text-slate-600 px-2 italic">
+            <span>Puntos SL: <span id="ptsSL" class="text-slate-400">0</span></span>
+            <span>Puntos TP: <span id="ptsTP" class="text-slate-400">0</span></span>
         </div>
     </div>
 
     <script>
-        const balanceInput = document.getElementById('balance');
-        const riskInput = document.getElementById('riskPercent');
-        const slInput = document.getElementById('slPoints');
-        const riskAmountDisplay = document.getElementById('riskAmount');
-        const lotResultDisplay = document.getElementById('lotResult');
+        const inputs = ['balance', 'riskPercent', 'entryPrice', 'slPrice', 'tpPrice'];
+        const elements = {};
+        inputs.forEach(id => elements[id] = document.getElementById(id));
+        
+        const display = {
+            lots: document.getElementById('lotResult'),
+            rr: document.getElementById('rrResult'),
+            risk: document.getElementById('riskAmount'),
+            profit: document.getElementById('profitAmount'),
+            tag: document.getElementById('tradeTag'),
+            ptsSL: document.getElementById('ptsSL'),
+            ptsTP: document.getElementById('ptsTP')
+        };
 
-        function calcular() {
-            const balance = parseFloat(balanceInput.value) || 0;
-            const riskPercent = parseFloat(riskInput.value) || 0;
-            const slPoints = parseFloat(slInput.value) || 0;
+        function update() {
+            const b = parseFloat(elements.balance.value) || 0;
+            const rP = parseFloat(elements.riskPercent.value) || 0;
+            const ep = parseFloat(elements.entryPrice.value) || 0;
+            const sl = parseFloat(elements.slPrice.value) || 0;
+            const tp = parseFloat(elements.tpPrice.value) || 0;
 
-            const moneyAtRisk = balance * (riskPercent / 100);
-            riskAmountDisplay.innerText = `$${moneyAtRisk.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            const moneyAtRisk = b * (rP / 100);
+            display.risk.innerText = `$${moneyAtRisk.toLocaleString()}`;
 
-            if (slPoints > 0) {
-                const lots = moneyAtRisk / slPoints;
-                lotResultDisplay.innerText = lots.toFixed(2);
+            if (ep && sl) {
+                // Calcular distancia SL
+                const slDist = Math.abs(ep - sl);
+                display.ptsSL.innerText = slDist.toFixed(2);
+
+                // Calcular Lotes (1 punto = 1 USD en FTMO para US100)
+                const lots = moneyAtRisk / slDist;
+                display.lots.innerText = isFinite(lots) ? lots.toFixed(2) : "0.00";
+
+                // Detectar Tipo de Trade
+                if (sl < ep) {
+                    display.tag.innerText = "COMPRA / LONG";
+                    display.tag.className = "px-3 py-1 rounded-full text-[10px] font-black uppercase bg-green-900/30 text-green-400 border border-green-500/20";
+                } else {
+                    display.tag.innerText = "VENTA / SHORT";
+                    display.tag.className = "px-3 py-1 rounded-full text-[10px] font-black uppercase bg-red-900/30 text-red-400 border border-red-500/20";
+                }
+
+                // Calcular Beneficio y R:R
+                if (tp) {
+                    const tpDist = Math.abs(tp - ep);
+                    const profit = lots * tpDist;
+                    const rr = tpDist / slDist;
+
+                    display.ptsTP.innerText = tpDist.toFixed(2);
+                    display.profit.innerText = `$${profit.toLocaleString(undefined, {maximumFractionDigits:2})}`;
+                    display.rr.innerText = `1:${rr.toFixed(1)}`;
+                }
             } else {
-                lotResultDisplay.innerText = "0.00";
+                display.lots.innerText = "0.00";
+                display.rr.innerText = "1:0";
+                display.profit.innerText = "$0.00";
             }
         }
 
-        [balanceInput, riskInput, slInput].forEach(input => {
-            input.addEventListener('input', calcular);
-        });
-
-        // Ejecutar cálculo inicial al cargar
-        window.onload = calcular;
+        inputs.forEach(id => elements[id].addEventListener('input', update));
+        window.onload = update;
     </script>
 </body>
 </html>
