@@ -228,6 +228,7 @@
             <h1>Zennbot Echo</h1>
             <select id="asset-selector" class="asset-selector" onchange="changeAsset()">
                 <option value="XAUUSD">XAUUSD</option>
+                <option value="XAGUSD">XAGUSD</option>
                 <option value="US100">US100</option>
             </select>
         </div>
@@ -239,7 +240,7 @@
 
         <div class="input-group">
             <label>Risk (%)</label>
-            <input type="number" id="risk" value="1.0" step="0.1">
+            <input type="number" id="risk" value="0.7" step="0.1">
         </div>
 
         <div class="input-group">
@@ -296,6 +297,11 @@
                 symbol: 'OANDA:XAUUSD',
                 contractSize: 100, // 1 Lote de Oro = 100 oz. $1 mov = $100 ganancia
                 canAutoFill: true
+            },
+            'XAGUSD': {
+                symbol: 'OANDA:XAGUSD',
+                contractSize: 5000, // FTMO: 1 Lote de Plata = 5000 oz. $1 mov = $5000 ganancia
+                canAutoFill: false
             },
             'US100': {
                 symbol: 'OANDA:NAS100USD', // Aproximación visual para TradingView
@@ -359,7 +365,7 @@
         // --- AUTO FILL LOGIC (Solo Oro) ---
         async function fetchPrice() {
             if (!ASSETS[currentAsset].canAutoFill) {
-                alert("Auto-fill no disponible para US100 debido a restricciones de API gratuitas. Por favor mira el widget superior.");
+                alert(`Auto-fill no disponible para ${currentAsset} debido a restricciones de API gratuitas. Por favor mira el widget superior.`);
                 return;
             }
 
