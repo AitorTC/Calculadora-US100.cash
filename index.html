@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Zennbot Echo - MultiAsset</title>
+    <title>Zennbot Echo - MultiAsset & PropFirms</title>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
         /* --- RESET & BASE --- */
@@ -44,7 +44,7 @@
             box-shadow: 0 4px 30px rgba(0,0,0,0.8);
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 15px;
         }
 
         /* --- HEADER --- */
@@ -56,11 +56,10 @@
             margin: 0;
             text-align: center;
             opacity: 0.9;
-            margin-bottom: -5px;
         }
 
-        /* --- TABS DE ACTIVOS (NUEVO) --- */
-        .asset-tabs {
+        /* --- TABS SYSTEM (FIRMAS Y ACTIVOS) --- */
+        .tabs-container {
             display: flex;
             gap: 8px;
             background-color: #1e1e1e;
@@ -69,7 +68,7 @@
             border: 1px solid #333;
         }
 
-        .asset-tab {
+        .tab-btn {
             flex: 1;
             padding: 12px 5px;
             background: transparent;
@@ -84,17 +83,23 @@
             font-family: 'Roboto', sans-serif;
         }
 
-        .asset-tab.active {
-            background-color: #facc15;
+        /* Estilo activo general */
+        .tab-btn.active {
             color: #000;
-            box-shadow: 0 2px 10px rgba(250, 204, 21, 0.2);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
         }
+
+        /* Color específico para Firmas (Verde/Azul) */
+        .firm-tab.active { background-color: #4ade80; }
+        
+        /* Color específico para Activos (Amarillo) */
+        .asset-tab.active { background-color: #facc15; }
 
         /* --- INPUT GROUPS --- */
         .input-group {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 6px;
         }
 
         label {
@@ -173,7 +178,7 @@
             text-transform: uppercase;
             cursor: pointer;
             box-shadow: 0 0 25px rgba(56, 189, 248, 0.25);
-            margin-top: 10px;
+            margin-top: 5px;
         }
 
         .calc-btn:active { transform: translateY(2px); }
@@ -225,23 +230,27 @@
             .tv-widget-container { height: 126px; }
             input { font-size: 1.5rem; }
             .big-lot { font-size: 4rem; }
-            .asset-tab { font-size: 0.9rem; padding: 15px 5px; } /* Botones más altos para pulgares */
+            .tab-btn { font-size: 0.9rem; padding: 15px 5px; } 
         }
 
     </style>
 </head>
 <body>
 
-    <div class="tv-widget-container" id="tv-container">
-        </div>
+    <div class="tv-widget-container" id="tv-container"></div>
 
     <div class="calculator-card">
         <h1>Zennbot Echo</h1>
         
-        <div class="asset-tabs">
-            <button class="asset-tab active" id="tab-XAUUSD" onclick="selectAsset('XAUUSD')">XAUUSD</button>
-            <button class="asset-tab" id="tab-XAGUSD" onclick="selectAsset('XAGUSD')">XAGUSD</button>
-            <button class="asset-tab" id="tab-US100" onclick="selectAsset('US100')">US100</button>
+        <div class="tabs-container">
+            <button class="tab-btn firm-tab active" id="firm-FTMO" onclick="selectFirm('FTMO')">FTMO</button>
+            <button class="tab-btn firm-tab" id="firm-FXIFY" onclick="selectFirm('FXIFY')">FXIFY</button>
+        </div>
+
+        <div class="tabs-container">
+            <button class="tab-btn asset-tab active" id="asset-XAUUSD" onclick="selectAsset('XAUUSD')">XAUUSD</button>
+            <button class="tab-btn asset-tab" id="asset-XAGUSD" onclick="selectAsset('XAGUSD')">XAGUSD</button>
+            <button class="tab-btn asset-tab" id="asset-US100" onclick="selectAsset('US100')">US100</button>
         </div>
 
         <div class="input-group">
@@ -281,7 +290,7 @@
         <button class="calc-btn" onclick="calculate()">CALCULATE LOTS</button>
 
         <div id="results">
-            <div class="lot-subtitle">OPEN THIS POSITION SIZE (<span id="res-asset-name">XAUUSD</span>)</div>
+            <div class="lot-subtitle">OPEN THIS POSITION SIZE (<span id="res-asset-name">XAUUSD</span>) <span id="res-firm-name">FTMO</span></div>
             <div class="big-lot" id="res-lots">0.00</div>
             
             <table class="stats-table">
@@ -302,25 +311,36 @@
     </div>
 
     <script>
-        // --- CONFIGURACIÓN DE ACTIVOS ---
+        // --- CONFIGURACIÓN DE TAMAÑOS DE CONTRATO POR FIRMA Y ACTIVO ---
+        // Si FXIFY cambia sus tamaños de lote en el futuro, solo cambia los números aquí abajo.
         const ASSETS = {
             'XAUUSD': {
                 symbol: 'OANDA:XAUUSD',
-                contractSize: 100, // 1 Lote de Oro = 100 oz
-                canAutoFill: true
+                canAutoFill: true,
+                contractSize: {
+                    'FTMO': 100,
+                    'FXIFY': 100
+                }
             },
             'XAGUSD': {
                 symbol: 'OANDA:XAGUSD',
-                contractSize: 5000, // FTMO: 1 Lote de Plata = 5000 oz
-                canAutoFill: false
+                canAutoFill: false,
+                contractSize: {
+                    'FTMO': 5000,
+                    'FXIFY': 5000
+                }
             },
             'US100': {
                 symbol: 'OANDA:NAS100USD', 
-                contractSize: 1,   // FTMO: 1 Lote = 1 Indice
-                canAutoFill: false
+                canAutoFill: false,
+                contractSize: {
+                    'FTMO': 1,
+                    'FXIFY': 1 // Algunas plataformas de FXIFY usan 10. Si es tu caso, cámbialo aquí.
+                }
             }
         };
 
+        let currentFirm = 'FTMO';
         let currentAsset = 'XAUUSD';
 
         // --- INICIALIZACIÓN ---
@@ -328,27 +348,35 @@
             loadWidget(ASSETS['XAUUSD'].symbol);
         };
 
-        // --- SELECCIONAR ACTIVO DESDE PESTAÑAS ---
+        // --- SELECCIONAR FIRMA ---
+        function selectFirm(firmName) {
+            currentFirm = firmName;
+            document.querySelectorAll('.firm-tab').forEach(tab => tab.classList.remove('active'));
+            document.getElementById('firm-' + firmName).classList.add('active');
+            
+            // Recalcular automáticamente si ya hay resultados visibles
+            if(document.getElementById('results').style.display === 'block') {
+                calculate();
+            }
+        }
+
+        // --- SELECCIONAR ACTIVO ---
         function selectAsset(assetName) {
             currentAsset = assetName;
             
-            // 1. Actualizar estilos visuales de las pestañas
             document.querySelectorAll('.asset-tab').forEach(tab => tab.classList.remove('active'));
-            document.getElementById('tab-' + assetName).classList.add('active');
+            document.getElementById('asset-' + assetName).classList.add('active');
 
-            // 2. Actualizar Widget Visual
             loadWidget(ASSETS[currentAsset].symbol);
 
-            // 3. Limpiar Inputs para evitar confusiones
             document.getElementById('entry').value = '';
             document.getElementById('sl').value = '';
             document.getElementById('tp').value = '';
             document.getElementById('results').style.display = 'none';
 
-            // 4. Gestionar botón Auto-Fill
             const btnFetch = document.getElementById('btn-fetch');
             const msg = document.getElementById('fetch-msg');
-            msg.style.display = 'none'; // ocultar mensajes anteriores
+            msg.style.display = 'none'; 
 
             if (ASSETS[currentAsset].canAutoFill) {
                 btnFetch.innerHTML = "AUTO<br>FILL";
@@ -382,7 +410,7 @@
         // --- AUTO FILL LOGIC (Solo Oro) ---
         async function fetchPrice() {
             if (!ASSETS[currentAsset].canAutoFill) {
-                alert(`Auto-fill no disponible para ${currentAsset} por restricciones de API gratuitas. Mira el widget arriba.`);
+                alert(`Auto-fill no disponible para ${currentAsset}. Mira el precio en el widget superior.`);
                 return;
             }
 
@@ -432,14 +460,17 @@
 
             if (dist === 0) { alert("Entry and SL cannot be equal"); return; }
 
-            const contractSize = ASSETS[currentAsset].contractSize;
-            let lots = riskAmount / (dist * contractSize);
+            // Buscar el tamaño de contrato según el activo y la firma seleccionada
+            const contractSize = ASSETS[currentAsset].contractSize[currentFirm];
             
+            let lots = riskAmount / (dist * contractSize);
             lots = Math.floor(lots * 100) / 100;
 
             document.getElementById('results').style.display = 'block';
             document.getElementById('res-lots').innerText = lots.toFixed(2);
             document.getElementById('res-asset-name').innerText = currentAsset;
+            document.getElementById('res-firm-name').innerText = currentFirm;
+            document.getElementById('res-firm-name').style.color = currentFirm === 'FTMO' ? '#4ade80' : '#38bdf8';
             document.getElementById('res-risk').innerText = "-$" + riskAmount.toFixed(0);
             document.getElementById('res-dist').innerText = dist.toFixed(2);
 
