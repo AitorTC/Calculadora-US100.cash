@@ -230,7 +230,7 @@
             .tv-widget-container { height: 126px; }
             input { font-size: 1.5rem; }
             .big-lot { font-size: 4rem; }
-            .tab-btn { font-size: 0.9rem; padding: 15px 5px; } 
+            .tab-btn { font-size: 0.85rem; padding: 15px 2px; } 
         }
 
     </style>
@@ -250,7 +250,7 @@
         <div class="tabs-container">
             <button class="tab-btn asset-tab active" id="asset-XAUUSD" onclick="selectAsset('XAUUSD')">XAUUSD</button>
             <button class="tab-btn asset-tab" id="asset-XAGUSD" onclick="selectAsset('XAGUSD')">XAGUSD</button>
-            <button class="tab-btn asset-tab" id="asset-US100" onclick="selectAsset('US100')">US100</button>
+            <button class="tab-btn asset-tab" id="asset-INDEX" onclick="selectAsset('INDEX')">US100</button>
         </div>
 
         <div class="input-group">
@@ -311,31 +311,31 @@
     </div>
 
     <script>
-        // --- CONFIGURACIÓN DE TAMAÑOS DE CONTRATO POR FIRMA Y ACTIVO ---
-        // Si FXIFY cambia sus tamaños de lote en el futuro, solo cambia los números aquí abajo.
+        // --- CONFIGURACIÓN DINÁMICA DE ACTIVOS Y FIRMAS ---
+        // Aquí se define el nombre que se mostrará y el tamaño de contrato para cada firma
         const ASSETS = {
             'XAUUSD': {
                 symbol: 'OANDA:XAUUSD',
                 canAutoFill: true,
-                contractSize: {
-                    'FTMO': 100,
-                    'FXIFY': 100
+                firmConfig: {
+                    'FTMO': { displayName: 'XAUUSD', contractSize: 100 },
+                    'FXIFY': { displayName: 'XAUUSD', contractSize: 100 }
                 }
             },
             'XAGUSD': {
                 symbol: 'OANDA:XAGUSD',
                 canAutoFill: false,
-                contractSize: {
-                    'FTMO': 5000,
-                    'FXIFY': 5000
+                firmConfig: {
+                    'FTMO': { displayName: 'XAGUSD', contractSize: 5000 },
+                    'FXIFY': { displayName: 'XAGUSD', contractSize: 5000 }
                 }
             },
-            'US100': {
+            'INDEX': { // La clave interna es INDEX, la UI mostrará US100 o USTEC
                 symbol: 'OANDA:NAS100USD', 
                 canAutoFill: false,
-                contractSize: {
-                    'FTMO': 1,
-                    'FXIFY': 1 // Algunas plataformas de FXIFY usan 10. Si es tu caso, cámbialo aquí.
+                firmConfig: {
+                    'FTMO': { displayName: 'US100', contractSize: 1 },
+                    'FXIFY': { displayName: 'USTEC', contractSize: 10 } // Fxify usa tamaño 10 para USTEC usualmente
                 }
             }
         };
@@ -345,15 +345,31 @@
 
         // --- INICIALIZACIÓN ---
         window.onload = function() {
+            updateTabNames();
             loadWidget(ASSETS['XAUUSD'].symbol);
         };
+
+        // --- ACTUALIZAR NOMBRES EN LA UI SEGÚN LA FIRMA ---
+        function updateTabNames() {
+            document.getElementById('asset-XAUUSD').innerText = ASSETS['XAUUSD'].firmConfig[currentFirm].displayName;
+            document.getElementById('asset-XAGUSD').innerText = ASSETS['XAGUSD'].firmConfig[currentFirm].displayName;
+            document.getElementById('asset-INDEX').innerText = ASSETS['INDEX'].firmConfig[currentFirm].displayName;
+            
+            // Si hay resultados mostrándose, actualizar nombre ahí también
+            document.getElementById('res-asset-name').innerText = ASSETS[currentAsset].firmConfig[currentFirm].displayName;
+        }
 
         // --- SELECCIONAR FIRMA ---
         function selectFirm(firmName) {
             currentFirm = firmName;
+            
+            // Cambiar estilos visuales
             document.querySelectorAll('.firm-tab').forEach(tab => tab.classList.remove('active'));
             document.getElementById('firm-' + firmName).classList.add('active');
             
+            // Actualizar nombres de los activos (ej: US100 -> USTEC)
+            updateTabNames();
+
             // Recalcular automáticamente si ya hay resultados visibles
             if(document.getElementById('results').style.display === 'block') {
                 calculate();
@@ -364,16 +380,20 @@
         function selectAsset(assetName) {
             currentAsset = assetName;
             
+            // Cambiar estilos visuales
             document.querySelectorAll('.asset-tab').forEach(tab => tab.classList.remove('active'));
             document.getElementById('asset-' + assetName).classList.add('active');
 
+            // Cargar gráfico de TradingView
             loadWidget(ASSETS[currentAsset].symbol);
 
+            // Limpiar inputs
             document.getElementById('entry').value = '';
             document.getElementById('sl').value = '';
             document.getElementById('tp').value = '';
             document.getElementById('results').style.display = 'none';
 
+            // Configurar botón de Autofill
             const btnFetch = document.getElementById('btn-fetch');
             const msg = document.getElementById('fetch-msg');
             msg.style.display = 'none'; 
@@ -410,7 +430,8 @@
         // --- AUTO FILL LOGIC (Solo Oro) ---
         async function fetchPrice() {
             if (!ASSETS[currentAsset].canAutoFill) {
-                alert(`Auto-fill no disponible para ${currentAsset}. Mira el precio en el widget superior.`);
+                const displayName = ASSETS[currentAsset].firmConfig[currentFirm].displayName;
+                alert(`Auto-fill no disponible para ${displayName}. Mira el precio en el widget superior.`);
                 return;
             }
 
@@ -460,15 +481,16 @@
 
             if (dist === 0) { alert("Entry and SL cannot be equal"); return; }
 
-            // Buscar el tamaño de contrato según el activo y la firma seleccionada
-            const contractSize = ASSETS[currentAsset].contractSize[currentFirm];
+            // Obtenemos el tamaño de contrato específico cruzando Activo + Firma
+            const contractSize = ASSETS[currentAsset].firmConfig[currentFirm].contractSize;
+            const displayName = ASSETS[currentAsset].firmConfig[currentFirm].displayName;
             
             let lots = riskAmount / (dist * contractSize);
             lots = Math.floor(lots * 100) / 100;
 
             document.getElementById('results').style.display = 'block';
             document.getElementById('res-lots').innerText = lots.toFixed(2);
-            document.getElementById('res-asset-name').innerText = currentAsset;
+            document.getElementById('res-asset-name').innerText = displayName;
             document.getElementById('res-firm-name').innerText = currentFirm;
             document.getElementById('res-firm-name').style.color = currentFirm === 'FTMO' ? '#4ade80' : '#38bdf8';
             document.getElementById('res-risk').innerText = "-$" + riskAmount.toFixed(0);
