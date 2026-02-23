@@ -260,7 +260,7 @@
 
         <div class="input-group">
             <label>Risk (%)</label>
-            <input type="number" id="risk" value="0.7" step="0.1">
+            <input type="number" id="risk" value="0.75" step="0.01">
         </div>
 
         <div class="input-group">
@@ -311,12 +311,12 @@
     </div>
 
     <script>
-        // --- CONFIGURACIÓN DINÁMICA DE ACTIVOS Y FIRMAS ---
-        // Aquí se define el nombre que se mostrará y el tamaño de contrato para cada firma
+        // --- CONFIGURACIÓN DINÁMICA DE ACTIVOS, FIRMAS Y RIESGO ---
         const ASSETS = {
             'XAUUSD': {
                 symbol: 'OANDA:XAUUSD',
                 canAutoFill: true,
+                defaultRisk: 0.75, // Riesgo por defecto para Oro
                 firmConfig: {
                     'FTMO': { displayName: 'XAUUSD', contractSize: 100 },
                     'FXIFY': { displayName: 'XAUUSD', contractSize: 100 }
@@ -325,17 +325,19 @@
             'XAGUSD': {
                 symbol: 'OANDA:XAGUSD',
                 canAutoFill: false,
+                defaultRisk: 0.55, // Riesgo por defecto para Plata
                 firmConfig: {
                     'FTMO': { displayName: 'XAGUSD', contractSize: 5000 },
                     'FXIFY': { displayName: 'XAGUSD', contractSize: 5000 }
                 }
             },
-            'INDEX': { // La clave interna es INDEX, la UI mostrará US100 o USTEC
+            'INDEX': { 
                 symbol: 'OANDA:NAS100USD', 
                 canAutoFill: false,
+                defaultRisk: 0.50, // Riesgo por defecto para el Índice
                 firmConfig: {
                     'FTMO': { displayName: 'US100', contractSize: 1 },
-                    'FXIFY': { displayName: 'USTEC', contractSize: 10 } // Fxify usa tamaño 10 para USTEC usualmente
+                    'FXIFY': { displayName: 'USTEC', contractSize: 10 } 
                 }
             }
         };
@@ -347,6 +349,8 @@
         window.onload = function() {
             updateTabNames();
             loadWidget(ASSETS['XAUUSD'].symbol);
+            // Aseguramos que cargue el riesgo por defecto del activo inicial
+            document.getElementById('risk').value = ASSETS[currentAsset].defaultRisk;
         };
 
         // --- ACTUALIZAR NOMBRES EN LA UI SEGÚN LA FIRMA ---
@@ -355,8 +359,9 @@
             document.getElementById('asset-XAGUSD').innerText = ASSETS['XAGUSD'].firmConfig[currentFirm].displayName;
             document.getElementById('asset-INDEX').innerText = ASSETS['INDEX'].firmConfig[currentFirm].displayName;
             
-            // Si hay resultados mostrándose, actualizar nombre ahí también
-            document.getElementById('res-asset-name').innerText = ASSETS[currentAsset].firmConfig[currentFirm].displayName;
+            if(document.getElementById('results').style.display === 'block') {
+                document.getElementById('res-asset-name').innerText = ASSETS[currentAsset].firmConfig[currentFirm].displayName;
+            }
         }
 
         // --- SELECCIONAR FIRMA ---
@@ -367,7 +372,7 @@
             document.querySelectorAll('.firm-tab').forEach(tab => tab.classList.remove('active'));
             document.getElementById('firm-' + firmName).classList.add('active');
             
-            // Actualizar nombres de los activos (ej: US100 -> USTEC)
+            // Actualizar nombres de los activos
             updateTabNames();
 
             // Recalcular automáticamente si ya hay resultados visibles
@@ -387,7 +392,10 @@
             // Cargar gráfico de TradingView
             loadWidget(ASSETS[currentAsset].symbol);
 
-            // Limpiar inputs
+            // Actualizar el valor del input de riesgo según el activo
+            document.getElementById('risk').value = ASSETS[currentAsset].defaultRisk;
+
+            // Limpiar inputs de precio
             document.getElementById('entry').value = '';
             document.getElementById('sl').value = '';
             document.getElementById('tp').value = '';
@@ -481,7 +489,6 @@
 
             if (dist === 0) { alert("Entry and SL cannot be equal"); return; }
 
-            // Obtenemos el tamaño de contrato específico cruzando Activo + Firma
             const contractSize = ASSETS[currentAsset].firmConfig[currentFirm].contractSize;
             const displayName = ASSETS[currentAsset].firmConfig[currentFirm].displayName;
             
