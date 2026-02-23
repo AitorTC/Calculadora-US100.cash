@@ -70,17 +70,18 @@
 
         .tab-btn {
             flex: 1;
-            padding: 12px 5px;
+            padding: 12px 2px;
             background: transparent;
             border: none;
             color: #888;
-            font-size: 1rem;
+            font-size: 0.9rem;
             font-weight: 900;
             border-radius: 8px;
             cursor: pointer;
             transition: all 0.2s ease;
             text-transform: uppercase;
             font-family: 'Roboto', sans-serif;
+            text-align: center;
         }
 
         /* Estilo activo general */
@@ -89,8 +90,10 @@
             box-shadow: 0 2px 10px rgba(0,0,0,0.5);
         }
 
-        /* Color específico para Firmas (Verde/Azul) */
-        .firm-tab.active { background-color: #4ade80; }
+        /* Color específico para Firmas (Verde/Azul/Rojo) */
+        .firm-tab.active#firm-FTMO { background-color: #4ade80; }
+        .firm-tab.active#firm-FXIFY { background-color: #38bdf8; }
+        .firm-tab.active#firm-VANTAGE { background-color: #ef4444; } /* Rojo para Vantage */
         
         /* Color específico para Activos (Amarillo) */
         .asset-tab.active { background-color: #facc15; }
@@ -230,7 +233,7 @@
             .tv-widget-container { height: 126px; }
             input { font-size: 1.5rem; }
             .big-lot { font-size: 4rem; }
-            .tab-btn { font-size: 0.85rem; padding: 15px 2px; } 
+            .tab-btn { font-size: 0.8rem; padding: 15px 2px; } 
         }
 
     </style>
@@ -245,6 +248,7 @@
         <div class="tabs-container">
             <button class="tab-btn firm-tab active" id="firm-FTMO" onclick="selectFirm('FTMO')">FTMO</button>
             <button class="tab-btn firm-tab" id="firm-FXIFY" onclick="selectFirm('FXIFY')">FXIFY</button>
+            <button class="tab-btn firm-tab" id="firm-VANTAGE" onclick="selectFirm('VANTAGE')">VANTAGE</button>
         </div>
 
         <div class="tabs-container">
@@ -311,33 +315,43 @@
     </div>
 
     <script>
+        // --- COLORES POR FIRMA ---
+        const FIRM_COLORS = {
+            'FTMO': '#4ade80',   // Verde
+            'FXIFY': '#38bdf8',  // Azul
+            'VANTAGE': '#ef4444' // Rojo
+        };
+
         // --- CONFIGURACIÓN DINÁMICA DE ACTIVOS, FIRMAS Y RIESGO ---
         const ASSETS = {
             'XAUUSD': {
                 symbol: 'OANDA:XAUUSD',
                 canAutoFill: true,
-                defaultRisk: 0.75, // Riesgo por defecto para Oro
+                defaultRisk: 0.75, 
                 firmConfig: {
                     'FTMO': { displayName: 'XAUUSD', contractSize: 100 },
-                    'FXIFY': { displayName: 'XAUUSD', contractSize: 100 }
+                    'FXIFY': { displayName: 'XAUUSD', contractSize: 100 },
+                    'VANTAGE': { displayName: 'XAUUSD', contractSize: 100 }
                 }
             },
             'XAGUSD': {
                 symbol: 'OANDA:XAGUSD',
                 canAutoFill: false,
-                defaultRisk: 0.55, // Riesgo por defecto para Plata
+                defaultRisk: 0.55, 
                 firmConfig: {
                     'FTMO': { displayName: 'XAGUSD', contractSize: 5000 },
-                    'FXIFY': { displayName: 'XAGUSD', contractSize: 5000 }
+                    'FXIFY': { displayName: 'XAGUSD', contractSize: 5000 },
+                    'VANTAGE': { displayName: 'XAGUSD', contractSize: 5000 }
                 }
             },
             'INDEX': { 
                 symbol: 'OANDA:NAS100USD', 
                 canAutoFill: false,
-                defaultRisk: 0.50, // Riesgo por defecto para el Índice
+                defaultRisk: 0.50, 
                 firmConfig: {
                     'FTMO': { displayName: 'US100', contractSize: 1 },
-                    'FXIFY': { displayName: 'USTEC', contractSize: 10 } 
+                    'FXIFY': { displayName: 'USTEC', contractSize: 10 }, 
+                    'VANTAGE': { displayName: 'NAS100', contractSize: 1 } // Vantage suele usar 1 para NAS100
                 }
             }
         };
@@ -349,7 +363,6 @@
         window.onload = function() {
             updateTabNames();
             loadWidget(ASSETS['XAUUSD'].symbol);
-            // Aseguramos que cargue el riesgo por defecto del activo inicial
             document.getElementById('risk').value = ASSETS[currentAsset].defaultRisk;
         };
 
@@ -498,8 +511,11 @@
             document.getElementById('results').style.display = 'block';
             document.getElementById('res-lots').innerText = lots.toFixed(2);
             document.getElementById('res-asset-name').innerText = displayName;
-            document.getElementById('res-firm-name').innerText = currentFirm;
-            document.getElementById('res-firm-name').style.color = currentFirm === 'FTMO' ? '#4ade80' : '#38bdf8';
+            
+            const firmNameEl = document.getElementById('res-firm-name');
+            firmNameEl.innerText = currentFirm;
+            firmNameEl.style.color = FIRM_COLORS[currentFirm] || '#38bdf8';
+            
             document.getElementById('res-risk').innerText = "-$" + riskAmount.toFixed(0);
             document.getElementById('res-dist').innerText = dist.toFixed(2);
 
